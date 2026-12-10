@@ -52,7 +52,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: marwaMejri/flutter-review-agent@v1
+      - uses: marwaMejri/flutter-review-agent@p1-code
         with:
           # Repository variables: the provider and the model can change
           # without a commit. The key is a secret.
