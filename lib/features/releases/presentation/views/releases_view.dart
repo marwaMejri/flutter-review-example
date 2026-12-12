@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_ui_packages_migration/core/constants/app_constants.dart';
@@ -6,9 +8,31 @@ import 'package:material_ui_packages_migration/features/releases/presentation/vi
 import 'package:material_ui_packages_migration/features/releases/presentation/widgets/release_tile.dart';
 import 'package:provider/provider.dart';
 
-/// The list of releases, newest first.
-class ReleasesView extends StatelessWidget {
+/// The list of releases, newest first, with the time since the last check.
+class ReleasesView extends StatefulWidget {
   const ReleasesView({super.key});
+
+  @override
+  State<ReleasesView> createState() => _ReleasesViewState();
+}
+
+class _ReleasesViewState extends State<ReleasesView> {
+  int _secondsSinceCheck = 0;
+  late final Timer _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      setState(() => _secondsSinceCheck++);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +47,15 @@ class ReleasesView extends StatelessWidget {
           ),
         ],
       ),
-      body: const _ReleasesBody(),
+      body: Column(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Text('Checked $_secondsSinceCheck s ago'),
+          ),
+          const Expanded(child: _ReleasesBody()),
+        ],
+      ),
     );
   }
 }
