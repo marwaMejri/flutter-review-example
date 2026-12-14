@@ -61,4 +61,14 @@ class ReleaseModel {
     summary: summary,
     notes: notesMarkdown,
   );
+
+  /// The download size for people: `17.5 MB`, or `850 KB` under one
+  /// megabyte.
+  String downloadSizeLabel() {
+    const int megabyte = 1024 * 1024;
+    if (downloadSizeBytes < megabyte) {
+      return '${(downloadSizeBytes / 1024).round()} KB';
+    }
+    return '${(downloadSizeBytes / megabyte).toStringAsFixed(1)} MB';
+  }
 }
