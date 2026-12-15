@@ -4,7 +4,8 @@ name: CI
 # 1. lint: blocking.
 # 2. test: blocking, runs when lint passes.
 # 3. review by the agent: never blocking, runs when the tests pass, so the
-#    model is only called for code that builds and passes its tests.
+#    model is only called for code that builds and passes its tests. It
+#    reads the coverage and the results of the tests (T3).
 
 on:
   pull_request:
@@ -30,12 +31,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The last commit of the pull request, the code that the review
+          # reads: by default, the checkout is a merge into the base branch.
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: 3.47.7
       - run: flutter pub get
-      - run: flutter test --coverage
+      - run: flutter test --coverage --branch-coverage --file-reporter json:test-results.json
+      # For the review: which lines and branches ran, and whether every test
+      # file loaded and ran.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tests
+          path: |
+            coverage/lcov.info
+            test-results.json
 
   review:
     needs: test
@@ -52,7 +65,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: marwaMejri/flutter-review-agent@main
+      - uses: actions/download-artifact@v8
+        with:
+          name: tests
+
+      - uses: marwaMejri/flutter-review-agent@hidden-fixes
         with:
           # Repository variables: the provider and the model can change
           # without a commit. The key is a secret.
@@ -60,3 +77,5 @@ jobs:
           model: ${{ vars.FLUTTER_REVIEW_MODEL }}
           api-key: ${{ secrets.FLUTTER_REVIEW_API_KEY }}
           packs: material_ui_migration
+          coverage: coverage/lcov.info
+          test-results: test-results.json
