@@ -44,4 +44,18 @@ void main() {
       throwsFormatException,
     );
   });
+
+  test('shows a size of a few megabytes in MB', () {
+    expect(ReleaseModel.fromJson(answer).downloadSizeLabel(), '17.5 MB');
+  });
+
+  test('shows a size under one megabyte in KB', () {
+    expect(
+      ReleaseModel.fromJson(<String, Object?>{
+        ...answer,
+        'download_size_bytes': 870400,
+      }).downloadSizeLabel(),
+      '850 KB',
+    );
+  });
 }
