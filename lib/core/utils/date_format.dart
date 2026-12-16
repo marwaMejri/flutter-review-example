@@ -19,3 +19,6 @@ String formatDate(DateTime date) =>
 
 /// Formats the month of [date], for example `October 2026`.
 String formatMonth(DateTime date) => '${_months[date.month - 1]} ${date.year}';
+
+/// The year of [date], for example `2026`.
+String formatYear(DateTime date) => '${date.year}';
