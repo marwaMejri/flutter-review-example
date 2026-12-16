@@ -69,7 +69,7 @@ jobs:
         with:
           name: tests
 
-      - uses: marwaMejri/flutter-review-agent@v1.1.1
+      - uses: marwaMejri/flutter-review-agent@v1.1.2
         with:
           # Repository variables: the provider and the model can change
           # without a commit. The key is a secret.
